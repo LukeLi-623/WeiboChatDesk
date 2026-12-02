@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>微博群聊 · 本地版</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- 左栏：群列表 -->
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="brand-logo">微</div>
+      <div class="brand-text">
+        <div class="brand-name">微博群聊</div>
+        <div class="brand-sub">本地归档 · 实时接收</div>
+      </div>
+      <button id="side-collapse" class="side-toggle" title="收起群列表" aria-label="收起群列表">«</button>
+    </div>
+
+    <div class="side-search">
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M11.7 10.3a6 6 0 1 0-1.4 1.4l3 3a1 1 0 0 0 1.4-1.4l-3-3ZM7 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z"/></svg>
+      <input id="global-search" type="text" placeholder="搜索消息…  (Ctrl+K)" autocomplete="off">
+    </div>
+
+    <div class="group-label">群聊</div>
+    <div class="group-list" id="group-list"></div>
+
+    <div class="side-foot">
+      <div class="live-badge" id="live-badge" title="点击查看实时通道状态">
+        <span class="live-dot" id="live-dot"></span>
+        <span id="live-text">连接中…</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 中间：消息区 -->
+  <main id="main">
+    <header id="chat-header">
+      <div class="chat-title">
+        <button id="side-expand" class="side-expand hidden" title="展开群列表" aria-label="展开群列表">»</button>
+        <img id="chat-avatar" class="chat-avatar" alt="" hidden>
+        <div class="chat-avatar init hidden" id="chat-avatar-init">—</div>
+        <div class="chat-title-text">
+          <div class="name" id="chat-name">加载中…</div>
+          <div class="sub" id="chat-sub"></div>
+        </div>
+      </div>
+      <div class="chat-actions">
+        <label class="tool-btn date-wrap" title="跳转到日期">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M5 1a1 1 0 0 1 1 1v1h4V2a1 1 0 1 1 2 0v1h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h1V2a1 1 0 0 1 1-1Zm8 5H3v7h10V6Z"/></svg>
+          <input type="date" id="date-jump">
+        </label>
+        <button id="btn-search" class="tool-btn" title="搜索消息 (Ctrl+K)">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M11.7 10.3a6 6 0 1 0-1.4 1.4l3 3a1 1 0 0 0 1.4-1.4l-3-3ZM7 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z"/></svg>
+        </button>
+        <button id="btn-members" class="tool-btn" title="成员">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M5.5 7a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Zm5 .5a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM1 12.3C1 10.5 2.6 9 5.5 9s4.5 1.5 4.5 3.3V14H1v-1.7ZM12 9c1.7.2 3 1.3 3 2.7V14h-3.2v-1.7c0-1-.3-2-1-2.7.4-.4.8-.6 1.2-.6Z"/></svg>
+        </button>
+        <button id="btn-stats" class="tool-btn" title="统计">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M2 13V8h2.5v5H2Zm4.75 0V3h2.5v10h-2.5ZM11.5 13V6H14v7h-2.5Z"/></svg>
+        </button>
+        <button id="btn-profiles" class="tool-btn" title="人物档案">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M3 1.5h10A1.5 1.5 0 0 1 14.5 3v10a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 13V3A1.5 1.5 0 0 1 3 1.5Zm3 2.6a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8ZM4.3 11.6c.3-1.3 1.3-2.1 2.9-2.1 1.6 0 2.6.8 2.9 2.1H4.3Zm6.2-6.9h2.4v1.1h-2.4V4.7Zm0 2.3h2.4v1.1h-2.4V7Zm0 2.3h2.4v1.1h-2.4V9.3Z"/></svg>
+        </button>
+        <button id="btn-ai" class="tool-btn" title="AI 解读（在消息里划选文字，或选中后点「解读整条」）">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M6.5 1.5 7.55 4.45 10.5 5.5 7.55 6.55 6.5 9.5 5.45 6.55 2.5 5.5 5.45 4.45Zm5.7 7.1.7 1.95 1.95.7-1.95.7-.7 1.95-.7-1.95-1.95-.7 1.95-.7ZM6 11.2l.55 1.5 1.5.55-1.5.55L6 15.3l-.55-1.5-1.5-.55 1.5-.55Z"/></svg>
+        </button>
+        <button id="btn-share" class="tool-btn" title="分享消息：勾选几条，生成一张图片">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M2.6 2A1.6 1.6 0 0 0 1 3.6v8.8A1.6 1.6 0 0 0 2.6 14h10.8a1.6 1.6 0 0 0 1.6-1.6V3.6A1.6 1.6 0 0 0 13.4 2H2.6Zm10.9 6.6-2.6-2.5a.8.8 0 0 0-1.1 0L6.6 9.2 5.5 8.2a.8.8 0 0 0-1.1 0L2.5 10v-6.1a.4.4 0 0 1 .4-.4h10.2a.4.4 0 0 1 .4.4v4.7ZM5.2 4.7a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5ZM14.9 12.3a.75.75 0 0 1-1.06 0l-1.2-1.2V13a.75.75 0 0 1-1.5 0v-1.9l-1.2 1.2a.75.75 0 1 1-1.06-1.06l2.5-2.5a.75.75 0 0 1 1.06 0l2.5 2.5a.75.75 0 0 1 0 1.06Z"/></svg>
+        </button>
+        <button id="btn-sync" class="tool-btn" title="立即同步新消息">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M13.6 6A5.5 5.5 0 0 0 3.2 4.6L2 3v4.5h4.5L5 6.1a4 4 0 0 1 7.4 1.2l1.2-1.3ZM2.4 10a5.5 5.5 0 0 0 10.4 1.4L14 13V8.5h-4.5L11 9.9A4 4 0 0 1 3.6 8.7L2.4 10Z"/></svg>
+        </button>
+        <button id="btn-follow" class="tool-btn" title="自动跟读：新消息到达时自动滚到最新（关闭时停在原处，靠右下角「N 条新消息」手动滑）">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 1.7a.85.85 0 0 1 .85.85v6.6l2.12-2.13a.85.85 0 1 1 1.2 1.2L8.6 11.8a.85.85 0 0 1-1.2 0L3.83 7.22a.85.85 0 1 1 1.2-1.2L7.15 9.15v-6.6A.85.85 0 0 1 8 1.7ZM2.6 13.2h10.8a.9.9 0 0 1 0 1.8H2.6a.9.9 0 0 1 0-1.8Z"/></svg>
+        </button>
+        <button id="btn-compact" class="tool-btn" title="低信息量消息精简（打招呼折叠 / 红包感谢语）">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M2 3.5h12V5H2V3.5Zm1.5 4h9V9h-9V7.5Zm3 4h3V13h-3v-1.5Z"/></svg>
+        </button>
+        <button id="btn-notice" class="tool-btn" title="防诈提醒已隐藏（点击显示）">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 1.6 2.6 3.7v3.8c0 3.3 2.2 5.8 5.4 6.9 3.2-1.1 5.4-3.6 5.4-6.9V3.7L8 1.6Zm3 4.9-3.5 3.6a.7.7 0 0 1-1 0L4.9 8.5a.7.7 0 1 1 1-1l1.1 1.1 3-3.1a.7.7 0 1 1 1 1Z"/></svg>
+        </button>
+        <button id="btn-ptime" class="tool-btn" title="精确时间显示（消息右上角 HH:MM:SS）">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM8 3a5 5 0 1 1 0 10A5 5 0 0 1 8 3Zm-.6 1.8v3.7l3 1.8.6-1.1-2.4-1.4V4.8h-1.2Z"/></svg>
+        </button>
+        <button id="btn-bubble" class="tool-btn" title="消息气泡样式">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 2C4.7 2 2 4.2 2 7c0 1.6.9 3.1 2.3 4V13.5l2.7-1.7c.32.04.66.07 1 .07 3.3 0 6-2.2 6-4.87S11.3 2 8 2Z"/></svg>
+        </button>
+        <button id="btn-attitude" class="tool-btn" title="显示消息表态">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 13.7 3.05 8.9a2.95 2.95 0 0 1 0-4.2 3.05 3.05 0 0 1 4.3 0L8 5.3l.65-.6a3.05 3.05 0 0 1 4.3 0 2.95 2.95 0 0 1 0 4.2L8 13.7Z"/></svg>
+        </button>
+        <button id="btn-namecolor" class="tool-btn" title="人名颜色：彩色（点击切换为深灰）">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 1.5a6.5 6.5 0 0 0 0 13c.86 0 1.5-.62 1.5-1.42 0-.38-.15-.72-.4-.97-.24-.25-.39-.59-.39-.98 0-.8.65-1.43 1.45-1.43h1.09a3.25 3.25 0 0 0 3.25-3.26C14.5 3.66 11.6 1.5 8 1.5Zm-3.1 6.1a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2Zm3.1-2.5a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2Zm3.4 1.2a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2ZM5.6 11.6a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2Z"/></svg>
+        </button>
+        <button id="btn-notify" class="tool-btn" title="新消息桌面通知">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 15a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2Zm5.3-4.7-.9-.9V6.5a4.5 4.5 0 0 0-3.5-4.4V1.5a1 1 0 1 0-2 0v.6A4.5 4.5 0 0 0 3.6 6.5v3l-.9.8A1 1 0 0 0 3.4 12h9.2a1 1 0 0 0 .7-1.7Z"/></svg>
+        </button>
+        <button id="btn-theme" class="tool-btn" title="切换深浅主题">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 12.6V2.4a5.6 5.6 0 0 1 0 11.2Z"/></svg>
+        </button>
+        <button id="btn-tools-more" class="tool-btn tools-ctrl" title="更多操作" aria-label="更多操作" aria-haspopup="true" aria-expanded="false" hidden>
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M3.4 8a1.6 1.6 0 1 1-3.2 0 1.6 1.6 0 0 1 3.2 0Zm6.2 0a1.6 1.6 0 1 1-3.2 0 1.6 1.6 0 0 1 3.2 0Zm6.2 0a1.6 1.6 0 1 1-3.2 0 1.6 1.6 0 0 1 3.2 0Z"/></svg>
+        </button>
+        <button id="btn-tools-collapse" class="tool-btn tools-ctrl" title="收起工具栏" aria-label="收起工具栏" aria-expanded="true">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M7.9 3.3a.8.8 0 0 1 1.13 1.13L5.66 8l3.37 3.57A.8.8 0 0 1 7.9 12.7L4.03 8.6a.8.8 0 0 1 0-1.2L7.9 3.3Zm5 0a.8.8 0 0 1 1.13 1.13L10.66 8l3.37 3.57a.8.8 0 0 1-1.13 1.13L9.03 8.6a.8.8 0 0 1 0-1.2L12.9 3.3Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 面板放在 header 外：工具栏 overflow:hidden 会裁掉容器内的绝对定位子元素 -->
+    <div id="tools-menu" class="tools-menu" role="menu" aria-label="更多操作" hidden></div>
+
+    <div id="context-banner" class="hidden">
+      <span id="context-text"></span>
+      <button id="context-exit" class="mini-btn">回到最新</button>
+    </div>
+
+    <div id="msg-scroll">
+      <div id="load-top" class="load-top">
+        <button id="btn-load-top" class="mini-btn">加载更早的消息</button>
+        <div id="load-top-done" class="muted hidden">— 没有更早的消息了 —</div>
+      </div>
+      <div id="msg-list"></div>
+      <div id="load-bottom" class="load-bottom hidden">
+        <div id="load-bottom-loading" class="muted hidden">正在加载更后面的消息…</div>
+        <div id="load-bottom-done" class="muted hidden">— 已是最新消息 · 点「回到最新」恢复实时 —</div>
+      </div>
+      <div id="scroll-anchor"></div>
+    </div>
+
+    <div id="new-pill" class="hidden" role="group" aria-label="新消息跳转">
+      <button id="new-pill-first" class="np-seg" title="跳到第一条未读"><span id="new-pill-n"></span> 条新消息</button>
+      <button id="new-pill-latest" class="np-seg np-arrow" title="跳到最新" aria-label="跳到最新">↓</button>
+    </div>
+    <div id="ctx-loading" class="hidden">正在加载上下文…</div>
+    <div id="jump-back" class="hidden" title="返回跳转前的消息（可多次返回）">↩ 返回引处<span id="jump-back-n"></span></div>
+
+    <!-- 分享挑选条：挑消息时顶替发送栏的位置（发送栏此刻被隐藏） -->
+    <div id="share-bar" class="hidden" role="toolbar" aria-label="分享消息">
+      <span id="sb-count" class="sb-count">点消息勾选（Shift 连选）</span>
+      <button id="sb-all" class="sb-btn" type="button" title="选中当前屏幕内可见的消息">全选本屏</button>
+      <button id="sb-clear" class="sb-btn" type="button" title="清空已选">清空</button>
+      <label class="sb-mask" title="头像打码、昵称替换为「群友1/2/3」">
+        <input type="checkbox" id="share-mask"> 昵称打码
+      </label>
+      <button id="sb-go" class="primary-btn" type="button">生成图片</button>
+      <button id="sb-exit" class="sb-x" type="button" title="退出分享（Esc）" aria-label="退出分享">✕</button>
+    </div>
+    <!-- 发送栏：按网页版聊天接口真实发送（文字/表情/图片/文件/视频） -->
+    <div id="composer" class="composer hidden">
+      <div class="cp-meta">
+        <div class="cp-target" id="cp-target-wrap" hidden>
+          <span class="cp-target-label">发送到</span>
+          <select id="cp-target" title="合并视图下选择要发送的群"></select>
+        </div>
+        <span id="cp-hint">Enter 发送 · Ctrl+Enter 换行 · 可粘贴或拖入图片/文件</span>
+        <span id="cp-status"></span>
+      </div>
+      <div class="cp-row">
+        <div class="cp-tools">
+          <button type="button" id="cp-emoji" class="cp-btn" title="表情" aria-label="表情" aria-expanded="false">
+            <svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M8 1.4a6.6 6.6 0 1 0 0 13.2A6.6 6.6 0 0 0 8 1.4Zm0 1.5a5.1 5.1 0 1 1 0 10.2A5.1 5.1 0 0 1 8 2.9Zm-1.9 3a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8Zm3.8 0a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8ZM4.7 9.2a3.7 3.7 0 0 0 6.6 0 .55.55 0 0 0-.75-.7 2.7 2.7 0 0 1-2.55 1.6 2.7 2.7 0 0 1-2.55-1.6.55.55 0 0 0-.75.7Z"/></svg>
+          </button>
+          <button type="button" id="cp-image" class="cp-btn" title="发送图片（≤25MB，可多选）" aria-label="发送图片">
+            <svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M2.6 2A1.6 1.6 0 0 0 1 3.6v8.8A1.6 1.6 0 0 0 2.6 14h10.8a1.6 1.6 0 0 0 1.6-1.6V3.6A1.6 1.6 0 0 0 13.4 2H2.6Zm10.9 6.6-2.6-2.5a.8.8 0 0 0-1.1 0L6.6 9.2 5.5 8.2a.8.8 0 0 0-1.1 0L2.5 10v-6.1a.4.4 0 0 1 .4-.4h10.2a.4.4 0 0 1 .4.4v4.7ZM5.2 4.7a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Z"/></svg>
+          </button>
+          <button type="button" id="cp-file" class="cp-btn" title="发送文件（≤100MB，可多选）" aria-label="发送文件">
+            <svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M12.9 7.2 7.6 12.5a3.3 3.3 0 0 1-4.7-4.7l5.6-5.6a2.2 2.2 0 0 1 3.1 3.1l-5.5 5.5a1.1 1.1 0 0 1-1.6-1.6l5-5a.75.75 0 0 1 1 1.1l-4.9 5 1.6 1.6 5.5-5.5a3.7 3.7 0 0 0-5.2-5.2L3.9 7.4a4.8 4.8 0 0 0 6.8 6.8l5.3-5.3a.75.75 0 0 0-1-1.1Z"/></svg>
+          </button>
+          <input type="file" id="cp-image-input" accept="image/*,.heic,.heif" multiple hidden>
+          <input type="file" id="cp-file-input" multiple hidden>
+        </div>
+        <textarea id="cp-text" rows="1" spellcheck="false" placeholder="发消息…"></textarea>
+        <button type="button" id="cp-send" class="cp-send" title="发送（Enter）">发送</button>
+      </div>
+      <div id="cp-emoji-panel" class="cp-emoji-panel hidden" role="dialog" aria-label="表情"></div>
+    </div>
+
+  </main>
+
+  <!-- 右栏：面板 -->
+  <aside id="panel" class="hidden">
+    <div class="panel-head">
+      <div id="panel-title">搜索</div>
+      <button id="panel-close" title="关闭 (Esc)">✕</button>
+    </div>
+
+    <div class="panel-body" id="panel-search">
+      <div class="field">
+        <input id="s-q" type="text" placeholder="输入关键词，回车搜索">
+      </div>
+      <div class="field combo" id="sender-combo">
+        <input id="s-sender-input" type="text" placeholder="全部成员（可输入名字或 UID）"
+               autocomplete="off" spellcheck="false">
+        <input type="hidden" id="s-sender" value="">
+        <div id="s-sender-menu" class="combo-menu hidden"></div>
+      </div>
+      <div class="field row">
+        <label class="date-box"><input type="date" id="s-from" aria-label="起始日期"><span class="date-ph">年/月/日</span></label>
+        <span class="muted">至</span>
+        <label class="date-box"><input type="date" id="s-to" aria-label="结束日期"><span class="date-ph">年/月/日</span></label>
+      </div>
+      <div class="field">
+        <select id="s-order" title="结果排序">
+          <option value="desc">排序：最新在前</option>
+          <option value="asc">排序：最早在前</option>
+        </select>
+      </div>
+      <button id="s-run" class="primary-btn">搜索</button>
+      <div class="search-meta" id="s-meta"></div>
+      <div id="s-results" class="results"></div>
+    </div>
+
+    <div class="panel-body hidden" id="panel-members">
+      <input id="m-filter" class="member-filter" type="text" placeholder="筛选成员…">
+      <div id="member-list"></div>
+    </div>
+
+    <div class="panel-body hidden" id="panel-stats">
+      <div class="stat-card"><div class="stat-num" id="st-total">–</div><div class="stat-label">消息总数</div></div>
+      <div class="stat-section">24 小时活跃分布</div>
+      <div id="st-hours" class="hours-chart"></div>
+      <div class="stat-section">近 30 天消息量</div>
+      <div id="st-days" class="days-chart"></div>
+      <div class="stat-section">发言 Top 12</div>
+      <div id="st-top"></div>
+    </div>
+
+    <div class="panel-body hidden" id="panel-profiles">
+      <input id="pf-filter" class="member-filter" type="text" placeholder="筛选：人名 / 关键词…">
+      <div id="pf-list" class="pf-list"></div>
+      <div id="pf-detail" class="pf-detail hidden"></div>
+    </div>
+
+    <div class="panel-body hidden" id="panel-ai">
+      <div id="ai-meta" class="ai-meta"></div>
+      <div id="ai-chat" class="ai-chat"></div>
+      <div id="ai-status" class="ai-status hidden"></div>
+      <div id="ai-composer" class="ai-composer hidden">
+        <button id="ai-web" class="ai-web-btn" title="联网查证：先搜索一次网络资料再回答">🌐</button>
+        <textarea id="ai-input" rows="2" placeholder="追问…（Enter 发送 / Shift+Enter 换行）"></textarea>
+        <button id="ai-send" class="primary-btn">发送</button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div id="pf-card" class="pf-card hidden"></div>
+
+<div id="lightbox" class="hidden">
+  <div id="lb-stage"><img id="lightbox-img" alt=""></div>
+  <video id="lightbox-video" class="hidden" controls playsinline loop></video>
+  <div id="lightbox-progress" class="hidden">
+    <div class="lb-pct" id="lightbox-pct">加载中…</div>
+    <div class="lb-bar"><div class="lb-bar-fill" id="lightbox-bar"></div></div>
+  </div>
+  <a id="lightbox-open" class="lb-btn" target="_blank" rel="noopener" title="新标签打开">↗</a>
+  <div class="lb-close" id="lightbox-close" title="关闭 (Esc)">✕</div>
+  <div id="lb-prev" class="lb-nav hidden" title="上一张 (←)">‹</div>
+  <div id="lb-next" class="lb-nav hidden" title="下一张 (→)">›</div>
+  <div id="lb-jump" class="lb-chip hidden" title="跳到这张图片所在的消息">📍 跳到消息</div>
+  <div id="lb-count" class="lb-count hidden"></div>
+  <div id="lb-zoom" class="lb-zoom hidden">
+    <button id="lb-zoom-out" type="button" title="缩小 (-)">−</button>
+    <button id="lb-zoom-reset" type="button" class="lb-zoom-lv" title="适应窗口 / 原始尺寸（双击图片切换）">100%</button>
+    <button id="lb-zoom-in" type="button" title="放大 (+)">+</button>
+  </div>
+  <div id="lb-hint" class="lb-hint hidden">滚轮缩放 · 拖动平移 · 双击 1:1</div>
+</div>
+
+<div id="toast" class="hidden"></div>
+
+<!-- 分享图片预览 -->
+<div id="share-modal" class="hidden" role="dialog" aria-modal="true" aria-label="分享图片">
+  <div class="shm-box">
+    <div class="shm-head">
+      <span id="shm-title">分享图片</span>
+      <button id="shm-close" class="shm-x" type="button" title="关闭 (Esc)" aria-label="关闭">✕</button>
+    </div>
+    <div class="shm-stage"><img id="shm-img" alt="分享图片"></div>
+    <div class="shm-foot">
+      <span id="shm-info" class="shm-info"></span>
+      <button id="shm-back" class="mini-btn" type="button">返回选择</button>
+      <button id="shm-copy" class="mini-btn" type="button" title="复制到剪贴板后可粘贴到聊天窗口">复制图片</button>
+      <button id="shm-dl" class="primary-btn" type="button">下载 PNG</button>
+    </div>
+  </div>
+</div>
+
+<div id="ai-sel-tb" class="hidden">
+  <button data-ai-act="explain" title="把选中的文字连同上下文交给 AI 解读">✨ AI 解读</button>
+  <button data-ai-act="whole" class="hidden" title="解读这条消息的完整内容">解读整条</button>
+  <button data-ai-act="copy" title="复制选中的文字">复制</button>
+</div>
+
+<script src="/assets/app.js"></script>
+</body>
+</html>

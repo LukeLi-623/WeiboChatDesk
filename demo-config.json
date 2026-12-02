@@ -1,0 +1,31 @@
+{
+  "demo_mode": true,
+  "db_path": "data/demo/demo.db",
+  "crawler_project_dir": "",
+  "media_root": "data/demo/media",
+  "profiles_dir": "data/demo/profiles",
+  "cache_root": "data/demo/cache",
+  "cookie_env_path": "",
+  "host": "127.0.0.1",
+  "port": 8799,
+  "watched_gids": [1000000000000001, 1000000000000002],
+  "sanity_poll_seconds": 300,
+  "catchup_mode": "off",
+  "live_enabled": false,
+  "read_state_db": "data/demo/read_state.db",
+  "download_media": false,
+  "send_enabled": false,
+  "open_browser": true,
+  "tls_verify": true,
+  "ai": {
+    "enabled": false,
+    "base_url": "https://api.deepseek.com/v1",
+    "model": "deepseek-flash",
+    "api_key": "",
+    "api_key_env": "DEEPSEEK_API_KEY",
+    "api_key_file": "",
+    "tavily_api_key": "",
+    "http_proxy": "",
+    "max_tokens": 2000
+  }
+}

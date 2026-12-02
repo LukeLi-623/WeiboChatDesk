@@ -1,0 +1,29 @@
+{
+  "db_path": "data/weibo_im.db",
+  "crawler_project_dir": "",
+  "media_root": "data/media",
+  "profiles_dir": "",
+  "cookie_env_path": "",
+  "host": "127.0.0.1",
+  "port": 8766,
+  "watched_gids": [],
+  "sanity_poll_seconds": 300,
+  "catchup_stale_seconds": 30,
+  "catchup_mode": "on_anomaly",
+  "read_state_db": "",
+  "download_media": true,
+  "send_enabled": false,
+  "open_browser": true,
+  "tls_verify": true,
+  "ai": {
+    "enabled": true,
+    "base_url": "https://api.deepseek.com/v1",
+    "model": "deepseek-flash",
+    "api_key": "",
+    "api_key_env": "DEEPSEEK_API_KEY",
+    "api_key_file": "",
+    "tavily_api_key": "",
+    "http_proxy": "",
+    "max_tokens": 2000
+  }
+}

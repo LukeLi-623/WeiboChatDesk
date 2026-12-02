@@ -1,0 +1,8 @@
+starlette>=0.37
+uvicorn>=0.30
+websockets>=12
+requests>=2.31
+websocket-client>=1.7
+imageio-ffmpeg>=0.5
+Pillow>=10
+pillow-heif>=0.16

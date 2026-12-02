@@ -1,0 +1,48 @@
+# 个人配置与数据（不随仓库分享）
+.venv/
+config.json
+# config.json 的本地备份/临时变体（示例模板 config.example.json 必须保持可提交）
+config.json.*
+config.json-*
+config.json_*
+config.json~
+config.*.json
+config-*.json
+config_*.json
+!config.example.json
+data/
+dist/
+__pycache__/
+*.pyc
+*.log
+# 本地源码快照（回退用，不进仓库）
+.snapshots/
+# 人物档案（由本地聊天记录生成，含他人隐私，绝不提交）
+profiles/
+data/profiles/
+# 本地临时产物
+test.db
+[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]*.txt
+
+# 数据库与临时文件（任何本地库都不进仓库）
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.db-wal
+*.db-shm
+*.db-journal
+
+# 凭证 / 密钥 / 抓包（示例配置 config.example.json 不在此列）
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.pfx
+*.p12
+*.har
+cookies.txt
+config.local.json
