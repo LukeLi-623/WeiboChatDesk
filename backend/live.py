@@ -29,7 +29,7 @@ import requests
 import urllib3
 import websocket
 
-from . import settings
+from . import settings, tlschain
 
 urllib3.disable_warnings()
 log = logging.getLogger("weibochatdesk.live")
@@ -104,10 +104,16 @@ class LiveClient(threading.Thread):
                 self._set(state="reconnecting", connected=False, subscribed=False,
                           last_error=str(e))
             except Exception as e:
-                log.warning("live loop error: %s: %s", type(e).__name__, e)
+                detail = f"{type(e).__name__}: {e}"
+                if "CERTIFICATE_VERIFY_FAILED" in str(e):
+                    detail = ("实时连接证书校验失败：请检查系统时间和本机证书环境；"
+                              "服务端缺少中间证书也可能导致此错误。"
+                              "自动补链未能解决此错误，详见 README 的常见问题。"
+                              f"原始错误：{detail}")
+                log.warning("live loop error: %s", detail)
                 self._note_gap("ws-error")
                 self._set(state="error", connected=False, subscribed=False,
-                          last_error=f"{type(e).__name__}: {e}")
+                          last_error=detail)
             finally:
                 if ws is not None:
                     try:
@@ -180,7 +186,7 @@ class LiveClient(threading.Thread):
     def _connect_once(self):
         cookie, src = settings.read_cookie()
         if not cookie:
-            raise _Reconnect("未找到微博 cookie：请重新运行 setup.bat 更新 Cookie；"
+            raise _Reconnect("未找到微博 cookie：请重新运行 setup.bat（Windows）或 setup.command（macOS）更新 Cookie；"
                              "如果使用外置 Cookie 文件，检查 config.json 的 cookie_env_path")
         sess = self._make_session(cookie)
         self._set(emit=False, state="connecting", connected=False,
@@ -190,11 +196,14 @@ class LiveClient(threading.Thread):
         # WebSocket 也带着 Cookie：默认校验证书（sslopt 里绝不能常开 CERT_NONE）
         sslopt = ({"cert_reqs": ssl.CERT_REQUIRED, "check_hostname": True}
                   if settings.tls_verify() else {"cert_reqs": ssl.CERT_NONE})
-        ws = websocket.create_connection(
-            WS_URL,
+        connect_options = dict(
             header={"Cookie": cookie, "Origin": "https://api.weibo.com", "User-Agent": UA},
             sslopt=sslopt,
             timeout=60, enable_multithread=True)
+        if settings.tls_verify():
+            ws = tlschain.connect_websocket(settings.DATA_DIR / "certs", **connect_options)
+        else:
+            ws = websocket.create_connection(WS_URL, **connect_options)
         log.info("cometd ws connected, own_uid=%s (%s)", own_uid, own_name)
 
         # handshake

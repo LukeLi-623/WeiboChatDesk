@@ -164,7 +164,8 @@ def _clean_file_basename(p: str) -> str:
     下载器保留了上游 Content-Disposition 里 URL 编码的空格（`+`），同名文件
     冲突时还会加 `.<fid>` 尾巴，这两样都不该出现在卡片和下载名里。
     """
-    name = Path(str(p or "")).name.replace("+", " ")
+    # Archives may contain paths written on Windows even when viewed on macOS.
+    name = Path(str(p or "").replace("\\", "/")).name.replace("+", " ")
     name = re.sub(r"\s+", " ", name).strip()
     name = _FID_SUFFIX_RE.sub("", name)
     return name

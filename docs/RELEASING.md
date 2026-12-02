@@ -7,6 +7,12 @@
 不读取 `config.json`，也不回落外部爬虫源码。ZIP 根目录为 `WeiboChatDesk/`，
 并写入 `RELEASE.txt` 记录所基于的 commit。
 
+Windows 使用下文的 `.bat` 和 `.venv\Scripts\python.exe`；macOS 使用同名
+`.command` 和 `.venv/bin/python`，Python 脚本路径使用 `/` 分隔。
+macOS 打包命令为 `.venv/bin/python scripts/make_release.py`，也支持 `--ref`。
+两端发布包都应包含三个 `.command` 文件与 `scripts/launch_macos.sh`，ZIP 中这些文件
+必须保留可执行权限，`.command` / `.sh` 使用 LF 行尾，`.bat` 仍使用 CRLF。
+
 ## 维护者操作步骤
 
 1. 确认工作区干净（`git status`），本地 `config.json`、`data/`、`profiles/`、
@@ -47,6 +53,10 @@
    - `setup.bat` 的向导在取消时不会留下 `config.json`；
    - `start.bat` 会先做配置自检；
    - `python -m unittest tests.test_onboarding` 可通过（无真实 Cookie）。
+
+   macOS 还需在干净目录双击 `demo.command`、`setup.command`、`start.command`
+   验证对应流程，并检查带空格的路径、取消配置、`Ctrl+C` 停止服务和退出码。
+   自动回归可运行 `.venv/bin/python -m unittest tests.test_macos_launchers tests.test_release`。
 
 ## 公开快照
 

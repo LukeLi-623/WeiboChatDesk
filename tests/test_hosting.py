@@ -214,6 +214,15 @@ class MainStartupTest(unittest.TestCase):
         browser.assert_not_called()
         self.assertIn("端口 8766 已被占用", out.getvalue())
 
+    def test_ctrl_c_after_start_stops_without_traceback(self):
+        def interrupted(server):
+            server.started = True
+            raise KeyboardInterrupt()
+
+        with mock.patch.object(self.FakeServer, "run", interrupted):
+            self._run_main({"host": "127.0.0.1", "port": 8766,
+                            "open_browser": False})
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """WeiboChatDesk 本地服务：REST API + 浏览器 WebSocket 推送。
 
-启动：python -m backend.main   （或双击 start.bat）
+启动：python -m backend.main   （或双击 start.bat / start.command）
 """
 from __future__ import annotations
 
@@ -2102,6 +2102,9 @@ def main():
         browser_thread = _open_browser_when_started(server, url)
     try:
         server.run()
+    except KeyboardInterrupt:
+        # Recent Uvicorn versions re-raise SIGINT after graceful shutdown.
+        print("[停止] 已收到 Ctrl+C，服务已停止。")
     finally:
         # server.run 抛异常或未 started 就返回时，等待线程不能继续存活；
         # should_exit 先于打开检查，避免退出过程中误开浏览器。

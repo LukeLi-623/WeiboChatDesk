@@ -7768,11 +7768,11 @@
         listEl.innerHTML = '<div class="empty-state empty-guide">'
           + '<b>还没有配置要展示的群</b>'
           + '<div class="empty-guide-steps">'
-          + '1. 双击项目里的 setup.bat，粘贴自己的微博 Cookie，并勾选至少一个已加入的群<br>'
-          + '2. 回到这个窗口刷新（F5）<br>'
-          + '3. 只想先看看界面：双击 demo.bat（示例数据，不需要账号）'
+          + '1. 双击项目里的 setup.bat（Windows）或 setup.command（macOS），粘贴自己的微博 Cookie，并勾选至少一个已加入的群<br>'
+          + '2. 停止原服务，双击 start.bat（Windows）或 start.command（macOS）重新启动，再刷新页面<br>'
+          + '3. 只想先看看界面：双击 demo.bat（Windows）或 demo.command（macOS），查看示例数据，无需账号'
           + '</div>'
-          + '<div class="empty-guide-tip">也可以手动把群号填进 config.json 的 watched_gids，然后重启 start.bat。</div>'
+          + '<div class="empty-guide-tip">也可以手动把群号填进 config.json 的 watched_gids，然后停止原服务，重新运行 start.bat（Windows）或 start.command（macOS）。</div>'
           + '</div>';
       }
     }

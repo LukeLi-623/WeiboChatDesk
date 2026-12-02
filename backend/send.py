@@ -85,7 +85,7 @@ def _session(cookie: str | None = None) -> requests.Session:
     if cookie is None:
         cookie, _src = settings.read_cookie()
     if not cookie:
-        raise CookieExpiredError("没有可用的微博 cookie：请重新运行 setup.bat 更新 Cookie；"
+        raise CookieExpiredError("没有可用的微博 cookie：请重新运行 setup.bat（Windows）或 setup.command（macOS）更新 Cookie；"
                                  "如果使用外置 Cookie 文件，检查 config.json 的 cookie_env_path")
     s = requests.Session()
     s.verify = settings.tls_verify()
@@ -109,7 +109,7 @@ def _json_or_error(resp: requests.Response, what: str) -> dict:
     if not isinstance(data, dict):
         raise SendError(f"{what}失败：返回格式异常")
     if data.get("error_code") == 21301:
-        raise CookieExpiredError("微博 cookie 已过期（error_code=21301）：请重新运行 setup.bat 更新 Cookie；"
+        raise CookieExpiredError("微博 cookie 已过期（error_code=21301）：请重新运行 setup.bat（Windows）或 setup.command（macOS）更新 Cookie；"
                                  "如果使用外置 Cookie 文件，检查 config.json 的 cookie_env_path")
     if resp.status_code >= 400:
         raise SendError(f"{what}失败：HTTP {resp.status_code}",

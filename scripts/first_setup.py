@@ -5,7 +5,8 @@
   1. 粘贴微博 Cookie → 联网验证（TLS 校验始终开启，凭证只发给 api.weibo.com）
   2. 列出你已加入的群 → 勾选要监控的群（只接受已加入的群）
   3. 全部成功后才写入 config.json
-运行：双击 setup.bat，或 .venv\\Scripts\\python.exe scripts\\first_setup.py
+运行：双击 setup.bat（Windows）或 setup.command（macOS）。
+也可用项目虚拟环境的 Python 运行 scripts/first_setup.py。
 
 退出码：0=完成；1=未完成/失败（可重跑）；130=用户取消。
 任何失败/取消都不会留下一个「看起来有效」的 config.json。
@@ -73,11 +74,11 @@ def _ask_secret(prompt: str) -> str:
     except (EOFError, KeyboardInterrupt):
         raise Cancelled()
     except getpass.GetPassWarning:
-        raise StepFailed("当前终端不支持安全输入（不回显）。请在正常的 cmd/PowerShell "
-                         "窗口里运行 setup.bat，或直接双击 setup.bat。")
+        raise StepFailed("当前终端不支持安全输入（不回显）。请在 Windows 的 cmd/PowerShell "
+                         "运行 setup.bat，或在 macOS 终端运行 bash setup.command。")
     except Exception as e:
-        raise StepFailed(f"无法安全读取输入（{type(e).__name__}）。请在正常的 "
-                         "cmd/PowerShell 窗口里运行 setup.bat。")
+        raise StepFailed(f"无法安全读取输入（{type(e).__name__}）。请在 Windows 的 "
+                         "cmd/PowerShell 运行 setup.bat，或在 macOS 终端运行 bash setup.command。")
 
 
 def _resolve(root: Path, value: str) -> Path:
@@ -108,10 +109,10 @@ def _load_existing_config(path: Path) -> dict:
         d = json.loads(raw)
     except Exception:
         raise StepFailed("已有 config.json 不是有效 JSON（可能已损坏）：为避免覆盖它，"
-                         "向导已停止。请先备份并修复/删除该文件，再重新运行 setup.bat。")
+                         "向导已停止。请先备份并修复/删除该文件，再重新运行 setup.bat（Windows）或 setup.command（macOS）。")
     if not isinstance(d, dict):
         raise StepFailed("已有 config.json 的顶层不是对象：为避免覆盖它，向导已停止。"
-                         "请先备份并修复/删除该文件，再重新运行 setup.bat。")
+                         "请先备份并修复/删除该文件，再重新运行 setup.bat（Windows）或 setup.command（macOS）。")
     return d
 
 
@@ -293,7 +294,7 @@ def step_cookie(cfg: dict, root: Path) -> tuple[str, bool]:
     _hr()
     print("【第 2 步 · 设置微博 Cookie】")
     print("Cookie 是你自己账号的登录凭证：网页版 https://weibo.com 登录后，按 F12 →")
-    print("Network 标签 → 刷新页面 → 点任意一个请求 → 复制请求头里 Cookie 的整行值。")
+    print("Network（网络）标签 → 刷新页面 → 点任意一个请求 → 复制请求头里 Cookie 的整行值。")
     print("（提示：Cookie 只会保存在你本机，请勿发给任何人；每个人用自己的账号。）")
     _hr()
     current, source = _current_cookie(cfg, root)
@@ -485,7 +486,7 @@ def main(root=None) -> int:
         want = [int(g["id"]) for g in picked]
         # 写前统一验证：绝不能把空群列表写进配置
         if not want:
-            raise StepFailed("没有选择任何监控群，未写入配置。请重新运行 setup.bat 选择至少一个群。")
+            raise StepFailed("没有选择任何监控群，未写入配置。请重新运行 setup.bat（Windows）或 setup.command（macOS），选择至少一个群。")
         if need_save and str(cfg.get("cookie_env_path") or "").strip():
             _confirm_db_source(cfg, root)
             # 只在内存里改；真正生效要等下面 config.json 原子提交成功
@@ -508,11 +509,11 @@ def main(root=None) -> int:
             raise StepFailed("配置写入后回读校验失败，请检查目录写权限")
         _save_group_info(cfg, root, picked)
     except Cancelled:
-        print("\n已取消：没有写入或改动 config.json。重新运行 setup.bat 即可再来。")
+        print("\n已取消：没有写入或改动 config.json。重新运行 setup.bat（Windows）或 setup.command（macOS）即可再来。")
         return EXIT_CANCELLED
     except StepFailed as e:
         print(f"\n✗ 未完成：{e}")
-        print("  config.json 没有被写成“看起来可用”的状态；请重新运行 setup.bat。")
+        print("  config.json 没有被写成“看起来可用”的状态；请重新运行 setup.bat（Windows）或 setup.command（macOS）。")
         return EXIT_INCOMPLETE
     except KeyboardInterrupt:
         print("\n已取消：没有写入或改动 config.json。")
@@ -521,20 +522,20 @@ def main(root=None) -> int:
     print()
     _hr()
     print("全部完成！接下来：")
-    print("  1. 双击 start.bat 启动服务（首次会自动安装依赖）")
+    print("  1. 双击 start.bat（Windows）或 start.command（macOS）启动服务（首次会自动安装依赖）")
     port = int(saved.get("port") or 8766)
     host = saved.get("host") or "127.0.0.1"
     from backend import settings as backend_settings
     print(f"  2. 浏览器访问 {backend_settings.access_url(host, port)}")
     print("  3. 新消息会开始实时接收并归档；首次历史补抓需要一点时间，进度看窗口日志")
     if need_save:
-        print("  4. 每日补抓/实时接收都使用你刚保存的 Cookie；过期时重跑 setup.bat 更新")
+        print("  · 历史补抓和实时接收使用你刚保存的 Cookie；过期时重跑 setup.bat（Windows）或 setup.command（macOS）更新")
     if len(want) >= 2:
-        print("  5. 已选 2 个群：群列表顶部有「合并时间线」入口（左右双栏共用时间轴）")
+        print("  · 已选多个群：群列表顶部有「合并时间线」入口，共用一条时间轴（选两个群时为左右双栏）")
     if not saved.get("send_enabled"):
-        print("  6. 发送消息默认关闭；想在本工具里真实发送，把 config.json 的")
+        print("  · 发送消息默认关闭；想在本工具里真实发送，把 config.json 的")
         print("     send_enabled 改成 true 再重启（用你自己账号发送，请谨慎）。")
-    print("  想先不登录看看界面：双击 demo.bat（示例数据，不碰真实账号/数据）。")
+    print("  想先不登录看看界面：双击 demo.bat（Windows）或 demo.command（macOS），查看独立示例数据。")
     _hr()
     return EXIT_OK
 

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""检查 .venv 里的依赖是否真的装齐（start/setup/demo.bat 共用）。
+"""检查 .venv 里的依赖是否真的装齐（start/setup/demo 的 .bat 与 .command 入口共用）。
 
 比「.deps-ok 标记存在」可靠：标记可能因上次安装中断而残留，或 requirements.txt
 后来变过。这里实际 import 一遍，并把 requirements.txt 的哈希写进标记；
@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib
+import importlib.metadata
 import re
 import sys
 from pathlib import Path
@@ -63,6 +64,10 @@ def main() -> int:
         mod = IMPORT_NAMES.get(dist.lower(), dist.replace("-", "_"))
         try:
             importlib.import_module(mod)
+            if dist.lower() == "cryptography":
+                installed = importlib.metadata.version("cryptography")
+                if int(installed.split(".", 1)[0]) < 43:
+                    missing.append(f"cryptography {installed}（需要 43+）")
         except Exception as e:
             missing.append(f"{dist} ({mod}: {type(e).__name__})")
     if missing:

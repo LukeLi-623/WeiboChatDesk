@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""启动前自检（start.bat 用）：配置是否真的可用。
+"""启动前自检（start.bat / start.command 共用）：配置是否真的可用。
 
 只做本地检查（读实际配置 / cookie 文件 / 本地库），不联网、不发送任何凭证。
 与后台使用同一份配置：认 WEIBOCHATDESK_DEMO / WEIBOCHATDESK_CONFIG；
-start.bat 启动前会清掉这两个变量，明确使用本目录的 config.json。
-退出码：0=可以启动；2=配置未完成（start.bat 会提示怎么修）；3=内部错误。
+两个启动入口会清掉这两个变量，明确使用本目录的 config.json。
+退出码：0=可以启动；2=配置未完成（启动入口会提示怎么修）；3=内部错误。
 """
 from __future__ import annotations
 
@@ -22,11 +22,11 @@ for _stream in (sys.stdout, sys.stderr):
     except Exception:
         pass
 
-MSG_NO_CONFIG = "还没有完成首次配置：请先双击 setup.bat（粘贴 Cookie 并选择群）。"
-MSG_BAD_CONFIG = "config.json 内容不完整或已损坏：请重新运行 setup.bat。"
-MSG_NO_GROUP = "config.json 里没有监控群：请重新运行 setup.bat 选择至少一个已加入的群。"
-MSG_NO_DB = "config.json 里没有数据库路径（db_path）：请重新运行 setup.bat。"
-MSG_NO_COOKIE = "没有找到可用的微博 Cookie：请重新运行 setup.bat 粘贴 Cookie。"
+MSG_NO_CONFIG = "还没有完成首次配置：请先双击 setup.bat（Windows）或 setup.command（macOS），粘贴 Cookie 并选择群。"
+MSG_BAD_CONFIG = "config.json 内容不完整或已损坏：请重新运行 setup.bat（Windows）或 setup.command（macOS）。"
+MSG_NO_GROUP = "config.json 里没有监控群：请重新运行 setup.bat（Windows）或 setup.command（macOS），选择至少一个已加入的群。"
+MSG_NO_DB = "config.json 里没有数据库路径（db_path）：请重新运行 setup.bat（Windows）或 setup.command（macOS）。"
+MSG_NO_COOKIE = "没有找到可用的微博 Cookie：请重新运行 setup.bat（Windows）或 setup.command（macOS），粘贴 Cookie。"
 
 _TRUTHY = ("1", "true", "yes", "on")
 
@@ -86,5 +86,5 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except Exception as e:      # 自检本身失败也要给出可操作提示
-        print(f"[检查] 启动前检查出错（{type(e).__name__}），请重新运行 setup.bat。")
+        print(f"[检查] 启动前检查出错（{type(e).__name__}），请重新运行 setup.bat（Windows）或 setup.command（macOS）。")
         sys.exit(3)

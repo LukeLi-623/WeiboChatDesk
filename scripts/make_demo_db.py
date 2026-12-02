@@ -7,7 +7,8 @@
     python scripts/make_demo_db.py --force    # 覆盖已有的演示库
 
 演示数据独立在 data/demo/，不会碰真实库 data/weibo_im.db、真实 media/profiles。
-然后双击 demo.bat（或设置 WEIBOCHATDESK_DEMO=1 后启动）。
+然后双击 demo.bat（Windows）或 demo.command（macOS）；
+也可设置 WEIBOCHATDESK_DEMO=1 后运行 python -m backend.main。
 """
 from __future__ import annotations
 
@@ -190,7 +191,8 @@ def main():
     print(f"✓ 演示数据已生成：{db}")
     print(f"  消息 {n} 条｜群 2 个｜成员 {len(PEOPLE)} 人")
     print(f"  演示档案：{pd}（2 份）")
-    print("  启动：双击 demo.bat，或设置 WEIBOCHATDESK_DEMO=1 后运行 backend.main")
+    print("  启动：双击 demo.bat（Windows）或 demo.command（macOS）")
+    print("  也可激活项目虚拟环境，设置 WEIBOCHATDESK_DEMO=1 后运行 python -m backend.main")
     print("  （独立目录 data/demo/；不会读取或改动真实配置、Cookie、聊天库、画像）")
 
 

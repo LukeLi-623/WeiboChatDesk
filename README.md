@@ -28,15 +28,18 @@
 
 ## 快速开始
 
-**环境要求**：Windows 10 / 11；Python 3.10+（安装时勾选 “Add python.exe to PATH”）；
+**环境要求**：Windows 10 / 11 或 macOS；Python 3.10+（Windows 安装时勾选 “Add python.exe to PATH”）；
 能访问 `api.weibo.com` / `web.im.weibo.com` 的网络（有代理请保持开启）。
 
 **先下载**：优先到本仓库的 **Releases** 页面下载 `WeiboChatDesk-share-*.zip`
 （发布包由 `scripts/make_release.py` 从已提交源码生成，`.bat` 已统一为 Windows CRLF，
 解压后双击即可）。Releases 暂无可用包时，才用 `Code → Download ZIP` 下载源码快照；
 源码 ZIP 的批处理行尾由 Git 属性处理，个别解压工具可能保留 LF，双击报错时请改用
-Releases 包。解压到一个普通目录（路径里尽量不要有特殊符号）。下面两条路选一条即可——
+Releases 包。解压到一个普通目录（路径里尽量不要有特殊符号）。
 **只想看看界面，直接走 A，不需要微博账号**。
+
+macOS 使用下文同名的 `.command` 文件（如 `demo.command`）；命令行中的
+`.venv\Scripts\python.exe` 改为 `.venv/bin/python`，脚本路径使用 `/` 分隔。
 
 ### A. 先试演示版（不需要账号 / Cookie）
 
@@ -83,6 +86,7 @@ Cookie 过期时重跑 `setup.bat` 更新。想换端口：改 `config.json` 的
 
 ```
 WeiboChatDesk/
+├── start.command          # macOS 启动（setup.command 配置 / demo.command 演示）
 ├── start.bat              # 一键启动（自动建环境 / 装依赖 / 起服务 / 开浏览器）
 ├── config.json            # 全部配置（路径、端口、群列表）
 ├── requirements.txt
@@ -223,6 +227,9 @@ WeiboChatDesk/
 
 ## 常见问题
 
+- **macOS 入口无法双击**：在项目目录运行 `chmod +x setup.command start.command demo.command`
+  恢复执行权限；也可用 `bash demo.command` 等命令运行对应入口。
+
 - **第一次启动只有最近约 1000 条消息**：这是正常的。首次启动会自动回补每个群最近
   约 1000 条（20 页 × 50 条），此后的消息通过实时推送持续入库。想要更早的历史，
   运行 `.venv\Scripts\python.exe backfill.py --hours 720 --max-pages 400`
@@ -244,7 +251,8 @@ WeiboChatDesk/
   动它；如果你刚从 `always` 切过来，启动那一次仍会清一次。仍嫌频繁可改成 `off`
   （只能手动同步），详见 [docs/CATCHUP-AND-UNREAD.md](docs/CATCHUP-AND-UNREAD.md)。
 - **实时徽标显示未连接**：查看鼠标悬停提示；网络代理异常时 CometD 无法建连，
-  工具会自动重试（5s 起指数退避）。
+  工具会自动重试（5s 起指数退避）。若提示证书校验失败，会尝试自动补链，证书仅缓存在本机；
+  持续失败时请检查系统时间、代理和 Python 证书环境，详见 [技术说明](docs/REALTIME-PROTOCOL.md#证书链处理)。
 - **Cookie 过期**：更新 `cookie_env_path` 指向的 cookie 文件（或写入数据库 `config` 表），
   然后重启本工具或点右上角 ⟳ 同步验证。
 - **怀疑某段时间消息缺失**：运行深度回补（项目根目录）：

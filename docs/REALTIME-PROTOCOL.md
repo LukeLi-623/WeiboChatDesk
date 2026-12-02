@@ -136,3 +136,22 @@ WebSocket 是否启用由服务端下发的灰度开关控制；协议本身与�
 4. connect 响应回来要立刻续一条 connect（否则 170s 后连接静默失效）
 5. 多个客户端（网页 + 本工具）可同时在线，互不影响；
    clientId 更换时页面会上报 `client_id_old`，属正常行为
+
+
+## 证书链处理
+
+`CERTIFICATE_VERIFY_FAILED` 发生在 TLS 校验阶段，尚未完成 WebSocket/CometD 握手。
+当服务端缺少中间证书时，`backend/tlschain.py` 执行以下回退：
+
+- 优先使用正常连接；只有缺少颁发者的校验错误才尝试本机缓存和自动补链。
+- 无账号信息的 TLS 探测读取公开证书中的 CA 地址，仅允许 DigiCert 的
+  `cacerts.digicert.com` / `.cn` 来源，下载统一走官方 `.com` HTTPS，不跟随重定向。
+- 检查中间证书的 CA 属性、有效期和签名，再通过实际 TLS 握手验证完整根链和域名。
+  不自动信任新根，不关闭校验，也不扩大自定义 CA 文件的信任范围。
+- 验证成功后才原子缓存到 `data/certs/webim-chain.json`；缓存过期、损坏或颁发者变化时
+  重新获取。证书不随源码或发布包分发；演示版不会触发补链。
+
+补链总等待上限为 45 秒。探测支持直连和普通 HTTP CONNECT 环境代理，遵循
+WebSocket 的代理选择；其他代理类型或未支持的 CA 会明确报错，需审核后扩展。
+可用 `WEBSOCKET_CLIENT_CA_BUNDLE` 指定本机已有的可信 CA 文件/目录；该设置只作用于
+WebSocket。修改环境后需重启服务。持续失败时检查系统时间、CA 环境、代理和服务端证书链。

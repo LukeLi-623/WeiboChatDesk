@@ -27,11 +27,14 @@ ZIP_ROOT = "WeiboChatDesk"
 
 INCLUDE_DIRS = {"backend", "frontend", "weibo_im", "docs", "scripts", "tests"}
 INCLUDE_FILES = {
+    "start.command", "setup.command", "demo.command",
     "start.bat", "setup.bat", "demo.bat", "demo-config.json",
     "backfill.py", "config.example.json", "requirements.txt",
     "README.md", "LICENSE", ".gitignore", ".gitattributes",
 }
 REQUIRED = {
+    "backend/tlschain.py",
+    "start.command", "setup.command", "demo.command", "scripts/launch_macos.sh",
     "start.bat", "setup.bat", "demo.bat", "demo-config.json",
     "backfill.py", "config.example.json", "requirements.txt", "README.md",
     "LICENSE", "backend/main.py", "weibo_im/__init__.py",
@@ -70,6 +73,9 @@ HELP_TEXT = """WeiboChatDesk · 微博群聊本地工具（分享包）
   新装默认关闭真实发送（config.json 里 send_enabled=false）。
 
 使用步骤
+  macOS：安装 Python 3.10+，双击 setup.command 配置、start.command 启动；
+  无账号预览双击 demo.command。具体权限与终端操作见 README.md。
+  以下 .bat 步骤适用于 Windows。
   1. 安装 Python 3.10+（安装时勾选「Add python.exe to PATH」）。
   2. 双击 setup.bat：粘贴你自己的微博 Cookie，并选择想监控的群。
      选 2 个群可解锁「合并时间线」双栏视图。
@@ -81,7 +87,7 @@ HELP_TEXT = """WeiboChatDesk · 微博群聊本地工具（分享包）
 
 说明
   * start/setup/demo 会先检查依赖是否已装齐，已装齐不会重复安装。
-  * 配置损坏或未完成时，启动前自检会提示重新运行 setup.bat。
+  * 配置损坏或未完成时，启动前自检会提示重新运行 setup.bat（Windows）或 setup.command（macOS）。
   * 数据都在本目录 data/ 下；删除该目录即清空（请先确认不再需要）。
   * 详细功能与配置见 README.md 与 docs/。
 """
@@ -177,7 +183,9 @@ def _zip_info(arc: str, timestamp: int) -> zipfile.ZipInfo:
     dt = time.gmtime(max(timestamp, 315532800))[:6]      # ZIP 最早 1980-01-01
     zi = zipfile.ZipInfo(arc, date_time=dt)
     zi.compress_type = zipfile.ZIP_DEFLATED
-    zi.external_attr = 0o644 << 16
+    zi.create_system = 3  # Unix permissions, including double-clickable Mac launchers
+    mode = 0o755 if arc.endswith((".command", ".sh")) else 0o644
+    zi.external_attr = (0o100000 | mode) << 16
     return zi
 
 
@@ -232,7 +240,7 @@ def build(ref: str = "HEAD") -> Path:
     print(f"[完成] 打包完成：{zip_path}")
     print(f"  基于 commit {commit}")
     print(f"  文件数 {n} | 压缩包 {zip_path.stat().st_size / 1024:.0f} KB")
-    print("  校验：解压后可运行 start.bat / demo.bat 与 tests（见 RELEASE.txt）。")
+    print("  校验：解压后可运行 start.bat / demo.bat（Windows）或 start.command / demo.command（macOS）；测试见 README.md。")
     return zip_path
 
 

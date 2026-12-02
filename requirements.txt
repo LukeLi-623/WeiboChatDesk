@@ -6,3 +6,4 @@ websocket-client>=1.7
 imageio-ffmpeg>=0.5
 Pillow>=10
 pillow-heif>=0.16
+cryptography>=43
